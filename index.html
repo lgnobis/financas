@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finanças</title>
+<meta name="description" content="Controle de finanças pessoais que funciona no celular e no computador.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#00463c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#062e27" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanças"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/apple.png">
+<style>
+@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(fontes/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--topo:light-dark(#00463c,#062e27);--bg:light-dark(#fff,#0d1614);--ink:light-dark(#10201c,#e6efec);--mut:light-dark(#526660,#9db0aa);--lin:light-dark(#d9e2df,#263631);--lima:#e6f5c8;--faixa:light-dark(#e6f5c8,#13261f);--campo:light-dark(#f2f6f1,#182622);--fix:light-dark(#00846a,#2fa58c);--var:light-dark(#c07f1e,#c98a2a);--mal:light-dark(#b8341d,#ff8a75);--acao:light-dark(#00463c,#e6f5c8);--sobre:light-dark(#fff,#00352d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:28px}h3{font-size:17px;line-height:1.3}
+p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}ul{list-style:none}
+small{font-size:13px;color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--var);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.b{min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;background:var(--acao);color:var(--sobre)}
+.b.leve{background:var(--campo);color:var(--ink)}.b.mal{background:none;color:var(--mal);padding-inline:8px}
+.cx{min-height:44px;width:100%;border:1px solid var(--lin);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}
+.lk{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{background:var(--topo);color:#fff;padding-block:calc(14px + env(safe-area-inset-top)) 0}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;min-height:44px}
+.barra strong{font:700 18px "Inter Tight",Inter,sans-serif}
+.anos{display:flex;align-items:center;font-weight:600}.anos button{width:44px;height:44px;font-size:22px}
+.barra nav{display:flex;gap:18px;margin-right:auto}.barra nav :is(a,button){color:#fff;font-size:15px;line-height:44px;text-decoration:none}.barra nav.so-h a{display:none}.barra nav :is(a,button):hover{text-decoration:underline;text-underline-offset:4px}
+#estado{font-size:14px;color:#c3d9d2}.barra .lk{font-size:14px;color:#fff}.barra .lk:disabled{opacity:.45;cursor:default}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:end;padding-block:clamp(20px,3.5vw,44px) 28px}
+h1{font-size:clamp(34px,4.6vw,54px)}h1 span{display:block}h1.falta{color:#ff9d8c}
+.hero p{margin-top:14px;font-size:17px;color:#d3e4de;max-width:34ch}
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;font-size:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.graf .leg{color:#d3e4de;margin-bottom:8px}.graf .lk{margin-left:auto;font-size:14px;color:#fff;padding:0 12px;border-radius:8px}.graf .lk[aria-pressed=true]{background:var(--lima);color:#00352d;text-decoration:none}
+#meses{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:clamp(190px,24vw,270px)}
+#meses button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;border-radius:8px 8px 0 0;padding:8px 0 0;color:#d3e4de;font-size:14px}
+#meses button:hover{background:#ffffff14}#meses button[aria-pressed=true]{background:#ffffff1f;color:#fff}
+#meses .pil{flex:1;width:min(24px,64%);display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+#meses .pil i{display:block;background:#4fa08c}#meses .pil i:first-child{border-radius:4px 4px 0 0}#meses .pil .so{background:var(--lima)}#meses .pil .fa{background:#ff6f59}
+#meses b{font-weight:500;width:100%;line-height:30px;border-top:1px solid #ffffff40}#meses [aria-pressed=true] b{background:var(--lima);color:#00352d;font-weight:600;border-color:var(--lima)}
+#conta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff40}
+#conta div{padding:16px 20px 22px}#conta div:first-child{padding-left:0}#conta div+div{border-left:1px solid #ffffff40}
+#conta dt{font-size:15px;color:#d3e4de}#conta dd{font:600 clamp(20px,2.2vw,28px)/1.25 "Inter Tight",Inter,sans-serif;white-space:nowrap}#conta small{color:#c3d9d2}
+#lanca{display:none}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:780px){#estado.ok{width:0}.barra nav{position:fixed;inset:auto 0 0;z-index:4;margin:0;gap:0;align-items:center;padding:0 6px env(safe-area-inset-bottom);background:var(--topo);border-top:1px solid #ffffff40}.barra nav :is(a,button){flex:1 1 auto;text-align:center;font-size:13px;line-height:58px}.barra nav #lanca:not([hidden]){display:block;flex:none;width:44px;height:44px;margin-inline:6px;border-radius:50%;background:var(--lima);color:#00352d;font-size:26px;line-height:42px}body{padding-bottom:calc(59px + env(safe-area-inset-bottom))}body #aviso{bottom:calc(71px + env(safe-area-inset-bottom))}.barra{column-gap:12px}.barra #estado{margin-left:auto}#estado.ok{visibility:hidden}#desfaz:disabled{display:none}#meses{height:180px}#meses button{font-size:13px}#conta{grid-template-columns:repeat(2,minmax(0,1fr))}#conta div,#conta div:first-child{padding:12px 0 14px 14px}#conta div:nth-child(odd){border-left:0;padding-left:0}#conta div:nth-child(n+3){border-top:1px solid #ffffff40}}
+</style>
+<header class="band topo">
+  <div class="barra">
+    <strong>Finanças</strong>
+    <div class="anos"><button id="ano-menos" aria-label="Ano anterior">‹</button><span id="ano-txt"></span><button id="ano-mais" aria-label="Próximo ano">›</button></div>
+    <nav id="nav" aria-label="Seções do mês"><a href="#gastos">Gastos</a><a href="#salario">Renda</a><a href="#cartao">Cartão</a><a href="#agenda">Agenda</a><button id="abre-h">Histórico</button><button id="lanca" aria-label="Lançar compra no cartão" hidden>+</button></nav>
+    <button class="lk" id="instala" hidden>Instalar app</button>
+    <span id="estado" role="status">Carregando seus dados…</span>
+    <button class="lk" id="tenta" hidden>Tentar de novo</button>
+    <button class="lk" id="desfaz" disabled>Desfazer</button>
+    <button class="lk" id="abre-c">Conta</button>
+  </div>
+  <div class="hero">
+    <div><h1 id="manchete">Finanças do mês</h1><p id="sub"></p></div>
+    <div class="graf">
+      <div class="leg"><span><i style="background:var(--lima)"></i>Sobra</span><span><i style="background:#4fa08c"></i>Gastos</span><span id="leg-falta" hidden><i style="background:#ff6f59"></i>Acima da renda</span><button class="lk" id="ver-ano" aria-pressed="false">Ano todo</button></div>
+      <div id="meses" role="group" aria-label="Escolha o mês"></div>
+    </div>
+  </div>
+  <dl id="conta"></dl>
+</header>
+
+<main id="tudo" inert>
+<style>
+#vazio{text-align:center;padding-block:72px}#vazio p{margin:12px auto 24px;max-width:46ch;color:var(--mut)}#vazio div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.duas{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px 64px;align-items:start}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;margin-bottom:16px}.cab b{font:700 28px/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:32px}.seg legend{float:left;font-size:15px;color:var(--mut)}
+.seg div{display:flex;background:var(--campo);border-radius:10px;padding:3px}.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:0 14px;line-height:40px;font-size:15px;font-weight:500;border-radius:8px}.seg :checked+span{background:var(--acao);color:var(--sobre)}.seg :focus-visible+span{outline:3px solid var(--var);outline-offset:2px}
+.parte{display:flex;gap:2px;height:28px;margin-bottom:8px}.parte i{border-radius:4px;background:var(--fix);color:light-dark(#fff,#06201a);font:600 14px/28px Inter,sans-serif;padding-left:9px;overflow:hidden}.parte .v{background:var(--var);color:#10201c}
+.grupo{display:flex;justify-content:space-between;margin-top:26px;padding-bottom:6px;border-bottom:2px solid var(--ink);font-weight:600}
+.lin li{display:grid;grid-template-columns:44px minmax(0,1fr) 124px;align-items:center;gap:0 10px;min-height:60px;padding-block:7px;border-bottom:1px solid var(--lin)}
+.lin.s li{grid-template-columns:minmax(0,1fr) 124px;min-height:54px;padding-block:5px}
+.nome{text-align:left;min-height:44px;line-height:1.3;color:inherit;text-decoration:none;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}.nome b{font-weight:500}button.nome:hover b,a.nome:hover b{text-decoration:underline;text-underline-offset:3px}
+.val{width:100%;min-height:42px;text-align:right;border:1px solid transparent;border-radius:8px;background:var(--campo);padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums}.val:hover{border-color:var(--lin)}
+.fixo{text-align:right;padding-right:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{width:44px;height:44px;display:grid;place-items:center}.sw i{width:36px;height:22px;border-radius:11px;background:var(--lin);padding:3px}.sw i::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:var(--fix)}.sw[aria-checked=true] i::before{transform:translateX(14px)}
+.off .nome,.off .val{opacity:.6}.off .val{text-decoration:line-through}
+.res{font-weight:600}.res .fixo{font-size:18px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:14px}
+#cats li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:7px 0}#cats span:last-of-type{font-variant-numeric:tabular-nums}
+#cats .bar{grid-column:1/-1;display:flex;gap:2px;height:12px}#cats .bar i{background:var(--fix)}#cats .bar i.v{background:var(--var)}#cats .bar i:last-child{border-radius:0 4px 4px 0}
+#lado{display:grid;gap:48px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:0 12px;height:46px;border-bottom:1px solid var(--lin);white-space:nowrap}th{font-size:14px;font-weight:500;color:var(--mut)}th:first-child,td:first-child{text-align:left;padding-left:0}td .lk{min-height:44px}tfoot td{font-weight:600;border:0;border-top:2px solid var(--ink)}
+.um{grid-template-columns:minmax(0,1fr)}
+@media(max-width:980px){.duas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.seg div{width:100%}.seg label{flex:1;text-align:center}.seg span{padding:0 6px;font-size:14px}.lin li{grid-template-columns:44px minmax(0,1fr) 104px;gap:0 6px}.lin.s li{grid-template-columns:minmax(0,1fr) 110px}table{font-size:14px}.name{position:sticky;left:0;background:var(--bg)}}
+</style>
+
+<section class="band" id="vazio" hidden>
+  <h2 id="vazio-t"></h2><p id="vazio-p"></p>
+  <div><button class="b" id="copia-ano"></button><button class="b leve" id="ano-branco">Começar em branco</button></div>
+</section>
+
+<section class="band" id="visao" hidden>
+  <div class="v-mes">
+    <fieldset class="seg" id="escopo"><legend>Mudanças em gastos e renda valem</legend><div><label><input type="radio" name="esc" id="esc-so" value="so" checked><span id="esc-so-t"></span></label><label><input type="radio" name="esc" id="esc-fr" value="fr"><span id="esc-fr-t"></span></label></div></fieldset>
+  </div>
+  <div class="duas" id="blocos">
+    <div>
+      <div class="v-mes" id="gastos">
+        <div class="cab"><h2>Gastos</h2><b id="g-total"></b></div>
+        <div class="parte" id="g-parte" role="img"></div>
+        <div class="leg"><span><i style="background:var(--fix)"></i>Fixos</span><span><i style="background:var(--var)"></i>Variáveis</span></div>
+        <div id="g-lista"></div>
+        <div class="acoes"><button class="b" id="g-novo">Adicionar gasto</button><button class="lk" id="g-zero"></button></div>
+        <p id="g-paus" style="margin-top:12px"></p>
+      </div>
+      <div class="v-ano">
+        <div class="cab"><h2>Mês a mês</h2></div>
+        <div class="scroll"><table><thead><tr><th class="name">Mês</th><th>Bruto</th><th>Descontos</th><th>Renda líquida</th><th>Gastos</th><th>No cartão</th><th>Sobra</th></tr></thead><tbody id="a-corpo"></tbody><tfoot id="a-pe"></tfoot></table></div>
+        <div class="acoes"><button class="b leve" id="csv">Baixar tudo em CSV</button></div>
+      </div>
+    </div>
+    <div id="lado">
+      <div>
+        <div class="cab"><h2>Para onde vai</h2></div>
+        <div class="leg" style="margin-bottom:10px"><span><i style="background:var(--fix)"></i>Fixos</span><span><i style="background:var(--var)"></i>Variáveis</span></div>
+        <ul id="cats"></ul>
+      </div>
+      <div class="v-mes" id="salario">
+        <div class="cab"><h2>Renda</h2><b id="s-total"></b></div>
+        <ul class="lin s" id="s-lista"></ul>
+        <div class="acoes"><button class="b" id="s-renda">Adicionar renda</button><button class="b leve" id="s-novo">Adicionar desconto</button><button class="lk" id="s-zero"></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faixa{background:var(--faixa)}
+#c-form{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,2fr) minmax(0,1.6fr) minmax(0,.9fr) auto;gap:10px;align-items:end}
+#c-form label,.campos label{display:block;font-size:14px;font-weight:500}#c-form .cx,.campos .cx{margin-top:4px;font-weight:400}
+.c-corpo{margin-top:24px}.c-corpo .lin li,.c-corpo #c-subs li{border-color:light-dark(#b9cf93,#2c463b)}.c-corpo .val{background:var(--bg)}
+#c-subs li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid;font-variant-numeric:tabular-nums}
+.faixa small{color:light-dark(#42574f,#9db0aa)}
+@media(max-width:980px){#c-form{grid-template-columns:repeat(6,minmax(0,1fr))}#c-form>*{grid-column:span 2}#c-form>:nth-child(1){grid-column:span 4}#c-form>:nth-child(3){grid-column:span 3}#c-form>:nth-child(4){grid-column:span 3}#c-form>:nth-child(5){grid-column:span 2}#c-form>:nth-child(6){grid-column:span 4}}
+</style>
+<section class="band faixa v-mes" id="cartao">
+  <div class="cab"><h2>Cartão de crédito</h2><b id="c-total"></b></div>
+  <form id="c-form" autocomplete="off">
+    <label>Compra<input class="cx" id="c-d" required placeholder="Farmácia, Uber, mercado…"></label>
+    <label>Valor (R$)<input class="cx" id="c-v" required inputmode="decimal" placeholder="0,00"></label>
+    <label>Subcategoria<input class="cx" id="c-s" list="subs" placeholder="Opcional"></label>
+    <label>Data<input class="cx" id="c-dt" type="date"></label>
+    <label>Parcelas<input class="cx" id="c-n" type="number" min="1" max="60" value="1" inputmode="numeric"></label>
+    <button class="b">Lançar</button>
+  </form>
+  <p style="margin-top:8px"><small>Em compra parcelada, digite o valor de cada parcela: ela entra sozinha nos meses seguintes.</small></p>
+  <div class="duas c-corpo" id="c-corpo"><ul class="lin" id="c-lista"></ul><div><h3>Por subcategoria</h3><ul id="c-subs"></ul></div></div>
+</section>
+
+<style>
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--lin);border:1px solid var(--lin);border-radius:10px;overflow:hidden}
+#cal>*{background:var(--bg)}#cal .sem{text-align:center;font-size:14px;line-height:36px;color:var(--mut)}#cal .nada{background:var(--campo)}
+#cal button{min-height:92px;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;line-height:1.3}#cal button:hover{background:var(--campo)}#cal button b{font-weight:600;font-size:15px;width:26px;line-height:26px}
+#cal .hoje b{background:var(--acao);color:var(--sobre);border-radius:50%;text-align:center}#cal :focus-visible{outline-offset:-3px}
+.ev{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:1px 5px;background:var(--faixa)}.ev.urg{background:var(--mal);color:light-dark(#fff,#2a0a04)}.ev.ok{text-decoration:line-through;opacity:.65}.ev.vc{background:none;padding-left:0;color:var(--mut)}
+.metas li{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:52px;border-bottom:1px solid var(--lin)}.metas .st{min-height:44px;font-size:14px;font-weight:500;padding:0 10px;border-radius:8px;background:var(--campo);width:122px}.metas .st.s1{background:var(--faixa)}.metas .st.s2{background:var(--fix);color:light-dark(#fff,#06201a)}.metas .s2+span{text-decoration:line-through;color:var(--mut)}
+.x{width:44px;height:44px;font-size:20px;color:var(--mut)}
+.mais{display:flex;gap:10px;margin-top:12px}.mais .cx{flex:1}
+#a-lado{display:grid;gap:36px}#nota{min-height:140px;resize:vertical;margin-top:10px;line-height:1.5}
+@media(max-width:620px){#cal button{min-height:58px;padding:4px;align-items:center}.ev,.ev.vc{height:6px;padding:0;font-size:0;width:70%;border-radius:3px}.ev.vc{background:var(--mut)}}
+</style>
+<section class="band v-mes" id="agenda">
+  <div class="cab"><h2 id="ag-t">Agenda</h2><small>Toque em um dia para anotar. Os vencimentos vêm dos gastos.</small></div>
+  <div class="duas">
+    <div id="cal"></div>
+    <div id="a-lado">
+      <div><h3>Prioridades e metas</h3><ul class="metas" id="m-lista"></ul><form class="mais" id="m-form" autocomplete="off"><input class="cx" id="m-txt" aria-label="Nova meta" placeholder="Nova meta do mês" required><button class="b">Incluir</button></form></div>
+      <div><h3><label for="nota">Anotações do mês</label></h3><textarea class="cx" id="nota" placeholder="Recados, pendências, ideias"></textarea></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 24px 80px #0008}dialog::backdrop{background:#001a15b0}dialog h2{font-size:24px;margin-bottom:18px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.campos .l{grid-column:1/-1}.campos .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.chk input{width:22px;height:22px;accent-color:var(--fix)}
+.pe{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}.pe .mal{margin-right:auto}.pe.d{justify-content:flex-end}
+#d-lista li{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--lin)}#d-lista label{display:flex;flex:1;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere}#d-lista input{width:22px;height:22px;flex:none;accent-color:var(--fix)}#d-lista .u{font-size:14px;min-height:44px;padding:0 8px;border-radius:8px}#d-lista .u[aria-pressed=true]{background:var(--mal);color:light-dark(#fff,#2a0a04)}
+#aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 24px);width:max-content;background:light-dark(#10201c,#e6efec);color:light-dark(#fff,#10201c);border-radius:10px;padding:4px 18px;min-height:48px;font-size:15px;box-shadow:0 8px 30px #0005;z-index:5}
+#dica{position:fixed;z-index:6;pointer-events:none;background:light-dark(#10201c,#e6efec);color:light-dark(#fff,#10201c);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.45;white-space:pre-line;font-variant-numeric:tabular-nums}
+</style>
+<dialog id="dlg" aria-labelledby="dlg-t"><form id="dlg-f" autocomplete="off"><h2 id="dlg-t"></h2><div class="campos" id="dlg-c"></div><div class="pe"><button type="button" class="b mal" id="dlg-x">Excluir</button><button type="button" class="b leve" id="dlg-n">Cancelar</button><button class="b">Salvar</button></div></form></dialog>
+<dialog id="dia" aria-labelledby="dia-t"><h2 id="dia-t"></h2><ul id="d-lista"></ul><form class="mais" id="d-form" autocomplete="off"><input class="cx" id="d-txt" aria-label="Novo compromisso" placeholder="Novo compromisso" required><button class="b">Incluir</button></form><div class="pe d"><button class="b leve" id="dia-n">Fechar</button></div></dialog>
+<style>
+#hist{width:min(760px,calc(100vw - 24px))}#h-busca{margin-bottom:6px}
+#h-lista section{padding-top:20px}#h-lista h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 16px;border-bottom:2px solid var(--ink)}#h-lista h3 .lk{font:600 14px/1.3 Inter,sans-serif}
+#h-lista li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--lin);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#h-lista li small{line-height:24px;white-space:nowrap}
+.arq{position:relative;display:inline-flex;align-items:center;cursor:pointer}.arq input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}.arq:focus-within{outline:3px solid var(--var);outline-offset:2px}
+#h-bk{background:var(--faixa);border-radius:12px;padding:16px 18px;margin-top:24px}#h-bk p{font-size:15px;margin-bottom:12px}#h-bk .acoes{margin:0}
+@media(max-width:620px){#h-lista li{grid-template-columns:44px minmax(0,1fr)}#h-lista li small:last-child{grid-column:2;line-height:1.4;white-space:normal}}
+</style>
+<dialog id="hist" aria-labelledby="hist-t"><div class="cab"><h2 id="hist-t">Histórico</h2><button class="b leve" id="h-fecha">Fechar</button></div>
+  <input class="cx" id="h-busca" type="search" aria-label="Buscar no histórico" placeholder="Buscar: energia, salário, mar/2027…">
+  <div id="h-lista"></div><button class="lk" id="h-mais" hidden>Ver registros mais antigos</button>
+  <div id="h-bk"><p id="h-bk-t">O backup é um arquivo JSON com todos os meses, a agenda e este histórico. Seus dados já ficam salvos no GitHub; use o backup se quiser uma cópia fora dele.</p><div class="acoes"><button class="b" id="h-baixa">Baixar backup</button><label class="b leve arq">Restaurar backup<input type="file" id="h-arq" accept=".json,application/json"></label><button class="b" id="h-conf" hidden>Confirmar restauração</button></div></div>
+</dialog>
+<style>
+#conta-d{width:min(560px,calc(100vw - 24px))}#conta-d p{margin-bottom:14px}#conta-d ol{margin:0 0 18px;padding-left:22px;display:grid;gap:12px}#conta-d .b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#k-erro{color:var(--mal);font-weight:500;margin-top:10px}#qr{background:#fff;padding:12px;border-radius:12px;width:min(300px,100%);margin:4px auto 14px}#qr svg{display:block;width:100%;height:auto}
+</style>
+<dialog id="conta-d" aria-labelledby="k-t"><h2 id="k-t">Conectar este aparelho</h2>
+  <div id="k-fora">
+    <p id="k-porque">Seus dados ficam em um repositório privado do seu GitHub. Cada aparelho precisa de uma chave de acesso, uma única vez.</p>
+    <ol><li><a class="b leve" id="k-cria" target="_blank" rel="noopener">Criar chave no GitHub</a><br><small>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque só <b id="k-repo"></b>. O resto já vem preenchido. No fim da página, toque em <b>Generate token</b> e copie a chave.</small></li>
+    <li><form id="k-form" autocomplete="off"><label for="k-v">Cole a chave aqui</label><input class="cx" id="k-v" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" style="margin:4px 0 10px"><button class="b" id="k-vai">Conectar</button><p id="k-erro" role="alert" hidden></p></form></li></ol>
+    <p><small>Já usa o app em outro aparelho? Nele, abra <b>Conta</b> e toque em <b>Conectar outro aparelho</b>: basta ler o código com a câmera deste.</small></p>
+  </div>
+  <div id="k-dentro" hidden>
+    <p id="k-situ"></p>
+    <div id="k-outro" hidden><p>Aponte a câmera do outro aparelho para o código. Quem ler este código tem acesso às suas finanças, então não o compartilhe.</p><div id="qr"></div><p><small>No iPhone, o app da Tela de Início não enxerga o que foi conectado no Safari. Copie a chave no Safari e cole no app instalado.</small></p></div>
+    <div class="acoes"><button class="b" id="k-qr">Conectar outro aparelho</button><button class="b leve" id="k-copia">Copiar chave</button><button class="b leve" id="k-agora">Sincronizar agora</button><button class="b mal" id="k-sai">Sair deste aparelho</button></div>
+  </div>
+  <div class="pe d"><button class="b leve" id="k-fecha">Fechar</button></div>
+</dialog>
+<div id="aviso" role="status" hidden><span id="aviso-t"></span><button class="lk" id="aviso-d">Desfazer</button></div>
+<div id="dica" hidden></div>
+<datalist id="cats-l"></datalist><datalist id="subs"></datalist>
+
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
