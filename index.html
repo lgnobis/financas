@@ -60,7 +60,7 @@ h1{font-size:clamp(34px,4.6vw,54px)}h1 span{display:block}h1.falta{color:#ff9d8c
 #conta dt{font-size:15px;color:#cfe1e9}#conta dd{font:600 clamp(20px,2.2vw,28px)/1.25 "Inter Tight",Inter,sans-serif;white-space:nowrap}#conta small{color:#bfd5df}
 #lanca{display:none}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:780px){#estado.ok{width:0}.barra nav{position:fixed;inset:auto 0 0;z-index:4;margin:0;gap:0;align-items:center;padding:0 6px env(safe-area-inset-bottom);background:var(--topo);border-top:1px solid #ffffff40}.barra nav :is(a,button){flex:1 1 auto;text-align:center;font-size:13px;line-height:58px}.barra nav #lanca:not([hidden]){display:block;flex:none;width:44px;height:44px;margin-inline:6px;border-radius:50%;background:var(--lima);color:#062530;font-size:26px;line-height:42px}body{padding-bottom:calc(59px + env(safe-area-inset-bottom))}body #aviso{bottom:calc(71px + env(safe-area-inset-bottom))}.barra{column-gap:12px}.barra #estado{margin-left:auto}#estado.ok{visibility:hidden}#desfaz:disabled{display:none}#meses{height:180px}#meses button{font-size:13px}#conta{grid-template-columns:repeat(2,minmax(0,1fr))}#conta div,#conta div:first-child{padding:12px 0 14px 14px}#conta div:nth-child(odd){border-left:0;padding-left:0}#conta div:nth-child(n+3){border-top:1px solid #ffffff40}}
+@media(max-width:780px){#estado.ok{width:0}.barra nav{position:fixed;inset:auto 0 0;z-index:4;margin:0;gap:0;align-items:center;padding:0 6px env(safe-area-inset-bottom);background:var(--topo);border-top:1px solid #ffffff40}.barra nav :is(a,button){flex:1 1 auto;text-align:center;font-size:13px;line-height:58px}.barra nav #lanca:not([hidden]){display:block;flex:none;width:44px;height:44px;margin-inline:6px;border-radius:50%;background:var(--lima);color:#062530;font-size:26px;line-height:42px}body{padding-bottom:calc(59px + env(safe-area-inset-bottom))}body #aviso{bottom:calc(71px + env(safe-area-inset-bottom))}.barra{column-gap:12px}.barra #estado{margin-left:auto}#estado.ok{visibility:hidden}#desfaz:disabled,#refaz:disabled{display:none}#meses{height:180px}#meses button{font-size:13px}#conta{grid-template-columns:repeat(2,minmax(0,1fr))}#conta div,#conta div:first-child{padding:12px 0 14px 14px}#conta div:nth-child(odd){border-left:0;padding-left:0}#conta div:nth-child(n+3){border-top:1px solid #ffffff40}}
 </style>
 <header class="band topo">
   <div class="barra">
@@ -70,7 +70,8 @@ h1{font-size:clamp(34px,4.6vw,54px)}h1 span{display:block}h1.falta{color:#ff9d8c
     <button class="lk" id="instala" hidden>Instalar app</button>
     <span id="estado" role="status">Carregando seus dados…</span>
     <button class="lk" id="tenta" hidden>Tentar de novo</button>
-    <button class="lk" id="desfaz" disabled>Desfazer</button>
+    <button class="lk" id="desfaz" disabled title="Desfazer (Ctrl+Z)">↶ Desfazer</button>
+    <button class="lk" id="refaz" disabled title="Refazer (Ctrl+Y)">↷ Refazer</button>
     <button class="lk" id="abre-c">Conta</button>
   </div>
   <div class="hero">
@@ -204,6 +205,8 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
 .pe{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}.pe .mal{margin-right:auto}.pe.d{justify-content:flex-end}
 #d-lista li{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--lin)}#d-lista label{display:flex;flex:1;align-items:center;gap:10px;min-height:44px;overflow-wrap:anywhere}#d-lista input{width:22px;height:22px;flex:none;accent-color:var(--fix)}#d-lista .u{font-size:14px;min-height:44px;padding:0 8px;border-radius:8px}#d-lista .u[aria-pressed=true]{background:var(--mal);color:light-dark(#fff,#2a0a04)}
 #aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 24px);width:max-content;background:light-dark(#101e24,#e6eef2);color:light-dark(#fff,#101e24);border-radius:10px;padding:4px 18px;min-height:48px;font-size:15px;box-shadow:0 8px 30px #0005;z-index:5}
+#flut-desfaz{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:5;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:var(--topo);color:#fff;border:1px solid #ffffff30;box-shadow:0 8px 24px #0006}
+#flut-desfaz button{min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:#fff}#flut-desfaz button:hover:not(:disabled){background:#ffffff1f}#flut-desfaz button:disabled{opacity:.4;cursor:default}
 #dica{position:fixed;z-index:6;pointer-events:none;background:light-dark(#101e24,#e6eef2);color:light-dark(#fff,#101e24);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.45;white-space:pre-line;font-variant-numeric:tabular-nums}
 </style>
 <dialog id="dlg" aria-labelledby="dlg-t"><form id="dlg-f" autocomplete="off"><h2 id="dlg-t"></h2><div class="campos" id="dlg-c"></div><div class="pe"><button type="button" class="b mal" id="dlg-x">Excluir</button><button type="button" class="b leve" id="dlg-n">Cancelar</button><button class="b">Salvar</button></div></form></dialog>
@@ -252,6 +255,7 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
   <fieldset><legend>Onde zerar</legend><div class="op-l" id="z-esc"></div></fieldset>
   <div class="pe d"><button type="button" class="b leve" id="z-n">Cancelar</button><button class="b" id="z-ok">Zerar valores</button></div>
 </form></dialog>
+<div id="flut-desfaz" hidden aria-label="Desfazer e refazer"><button id="f-desfaz" disabled title="Desfazer (Ctrl+Z)">↶ Desfazer</button><button id="f-refaz" disabled title="Refazer (Ctrl+Y)">↷ Refazer</button></div>
 <div id="aviso" role="status" hidden><span id="aviso-t"></span><button class="lk" id="aviso-d">Desfazer</button></div>
 <div id="dica" hidden></div>
 <datalist id="cats-l"></datalist><datalist id="subs"></datalist>

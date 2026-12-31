@@ -34,30 +34,58 @@ function conta(d){
 function contaAno(){const t={itens:[]};for(let m=1;m<=12;m++){const d=D[pm(m)];if(!d)continue;const c=conta(d);for(const k in c)t[k]=k==='itens'?t.itens.concat(c.itens):cent((t[k]||0)+c[k])}return t}
 
 // ---- salvar: grava neste aparelho na hora; o sync.js envia ao GitHub em seguida
-const hist=[],dado=p=>/^(meses|agenda)\//.test(p);
+const hist=[],fut=[],dado=p=>/^(meses|agenda)\//.test(p);
+let barraVis=true;
+function salvaHist(){try{sessionStorage.setItem('financas:hist',JSON.stringify({h:hist.slice(-30),f:fut.slice(-30)}))}catch(e){try{sessionStorage.setItem('financas:hist',JSON.stringify({h:hist.slice(-10),f:fut.slice(-10)}))}catch(_){}}}
+function abreHist(){try{const x=JSON.parse(sessionStorage.getItem('financas:hist')||'null');if(Array.isArray(x?.h))hist.push(...x.h.filter(i=>Array.isArray(i?.a)));if(Array.isArray(x?.f))fut.push(...x.f.filter(i=>Array.isArray(i?.a)))}catch(e){}}
+function poeHist(itens,rot){hist.push({a:itens,r:rot||'Alteração'});if(hist.length>60)hist.shift();fut.length=0;salvaHist();estado()}
 function grava(p){Sync.set(p,dado(p)?norm(p,D[p]):D[p]);estado()}
 const SITU={ok:'Tudo salvo',indo:'Salvando…',offline:'Sem internet: salvo neste aparelho',chave:'Conecte de novo ao GitHub',gravar:'A chave não permite gravar',limite:'GitHub ocupado: tento de novo em instantes',erro:'Ainda não foi para o GitHub',cheio:'Memória do navegador cheia: não feche a página'};
 function estado(t){
   const s=Sync.cheio?'cheio':Sync.situ.tipo;$('estado').textContent=t||(!Sync.conectado()?'Não conectado':SITU[s]||(Sync.sujos().length?SITU.indo:'Sincronizando…'));
-  $('estado').className=!t&&(s==='ok'||!s)&&Sync.conectado()?'ok':'';$('tenta').hidden=!['erro','offline','limite'].includes(s)||!Sync.sujos().length;$('desfaz').disabled=!hist.length;
+  $('estado').className=!t&&(s==='ok'||!s)&&Sync.conectado()?'ok':'';$('tenta').hidden=!['erro','offline','limite'].includes(s)||!Sync.sujos().length;
+  const hd=!hist.length,fd=!fut.length,td=hd?'Nada para desfazer (Ctrl+Z)':`Desfazer (Ctrl+Z): ${hist[hist.length-1].r}`,tf=fd?'Nada para refazer (Ctrl+Y)':`Refazer (Ctrl+Y): ${fut[fut.length-1].r}`;
+  $('desfaz').disabled=$('f-desfaz').disabled=hd;$('refaz').disabled=$('f-refaz').disabled=fd;
+  $('desfaz').title=$('f-desfaz').title=td;$('refaz').title=$('f-refaz').title=tf;
+  $('flut-desfaz').hidden=barraVis||!pronto||(hd&&fd);
   if($('conta-d').open)pintaConta();
 }
 function muda(ps,fn,msg,quieto){
   if(!pronto)return;
   const antes=ps.map(p=>[p,structuredClone(D[p]??vazio(p))]);
   for(const p of ps){D[p]??=vazio(p);fn(D[p],p);D[p]=norm(p,D[p]);grava(p)}
-  hist.push(antes.map(([p,a])=>[p,a,structuredClone(D[p])]));if(hist.length>40)hist.shift();
+  let rot=msg?msg.replace(/\.$/,''):'';
+  if(!rot){for(const[p,a]of antes){const l=difere(p,a,D[p]);if(l.length){rot=l[0];break}}}
+  poeHist(antes.map(([p,a])=>[p,a,structuredClone(D[p])]),rot||'Alteração');
   if(!quieto)registra(antes);
-  desenha();if(msg)avisa(msg,true);
+  desenha();avisa(msg||(rot?rot+'.':'Alteração salva.'),'desfaz');
 }
 function desfaz(){
-  const a=hist.pop();if(!a)return;
-  const antes=a.map(([p])=>[p,structuredClone(D[p])]);
-  for(const[p,era,ficou]of a){D[p]=norm(p,Sync.junta(ficou,era,D[p]));grava(p)} // volta só o que esta alteração mudou
+  if(!pronto)return;
+  const it=hist.pop();if(!it)return;
+  const antes=it.a.map(([p])=>[p,structuredClone(D[p]??vazio(p))]);
+  for(const[p,era,ficou]of it.a){D[p]=norm(p,Sync.junta(ficou,era,D[p]??vazio(p)));grava(p)} // volta só o que esta alteração mudou
+  fut.push(it);if(fut.length>60)fut.shift();salvaHist();
   registra(antes,'Desfeito. ');
-  desenha();avisa('Alteração desfeita.');
+  desenha();avisa(`Desfeito: ${it.r}.`,'refaz');
 }
-let tAviso;function avisa(t,d){$('aviso-t').textContent=t;$('aviso-d').hidden=!d;$('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,6000)}
+function refaz(){
+  if(!pronto)return;
+  const it=fut.pop();if(!it)return;
+  const antes=it.a.map(([p])=>[p,structuredClone(D[p]??vazio(p))]);
+  for(const[p,era,ficou]of it.a){D[p]=norm(p,Sync.junta(era,ficou,D[p]??vazio(p)));grava(p)}
+  hist.push(it);if(hist.length>60)hist.shift();salvaHist();
+  registra(antes,'Refeito. ');
+  desenha();avisa(`Refeito: ${it.r}.`,'desfaz');
+}
+let tAviso,avisoAcao='desfaz';
+function avisa(t,acao){
+  $('aviso-t').textContent=t;
+  const modo=acao===true?'desfaz':acao||'';
+  avisoAcao=modo;$('aviso-d').hidden=!modo;
+  if(modo)$('aviso-d').textContent=modo==='refaz'?'Refazer':'Desfazer';
+  $('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,6000);
+}
 const alvo=fr=>{const l=[];for(let m=mes;m<=(fr?12:mes);m++)if(D[pm(m)])l.push(pm(m));return l},frente=()=>$('esc-fr').checked&&mes<12;
 const ate=fr=>fr?`de ${MES[mes-1]} a dezembro`:`em ${MES[mes-1]}`;
 
@@ -285,9 +313,15 @@ document.addEventListener('focusout',()=>{if(adiado)desenha()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.classList.contains('val'))e.target.blur();
   if(e.key==='Escape'&&e.target.classList.contains('val')){e.target.value=e.target.defaultValue;e.target.blur()}
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();desfaz()}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!document.querySelector('dialog[open]')){
+    const k=e.key.toLowerCase(),t=e.target,editando=/INPUT|TEXTAREA/.test(t.tagName)&&(!t.classList.contains('val')||t.value!==t.defaultValue);
+    if(!editando&&k==='z'&&!e.shiftKey){e.preventDefault();desfaz()}
+    else if(!editando&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();refaz()}
+  }
 });
-$('desfaz').onclick=$('aviso-d').onclick=desfaz;$('tenta').onclick=()=>Sync.agora();
+$('desfaz').onclick=$('f-desfaz').onclick=desfaz;$('refaz').onclick=$('f-refaz').onclick=refaz;
+$('aviso-d').onclick=()=>avisoAcao==='refaz'?refaz():desfaz();$('tenta').onclick=()=>Sync.agora();
+if('IntersectionObserver'in window)new IntersectionObserver(e=>{barraVis=e[0].isIntersecting;estado()}).observe(document.querySelector('.barra'));
 $('ver-ano').onclick=()=>vai(mes?0:Math.max(1,new Date().getFullYear()===ano?new Date().getMonth()+1:1));
 $('ano-menos').onclick=()=>{ano--;vai(mes)};$('ano-mais').onclick=()=>{ano++;vai(mes)};
 $('g-novo').onclick=()=>abre('gasto');$('s-novo').onclick=()=>abre('desc');$('s-renda').onclick=()=>abre('renda');
@@ -313,7 +347,14 @@ $('lanca').onclick=()=>{
 $('m-form').onsubmit=e=>{e.preventDefault();const t=$('m-txt').value.trim();if(!t)return;$('m-txt').value='';muda([pa()],a=>a.metas.push({id:novoId(),t,st:0}))};
 $('d-form').onsubmit=e=>{e.preventDefault();const t=$('d-txt').value.trim(),dia=diaSel;if(!t)return;$('d-txt').value='';muda([pa()],a=>a.ev.push({id:novoId(),dia,t:t.replace(/^[!✓]\s*/,''),urg:t[0]==='!',ok:t[0]==='✓'}))};
 let notaAntes=null;
-$('nota').onchange=()=>{if(notaAntes){registra([notaAntes]);notaAntes=null}};
+$('nota').onchange=()=>{
+  if(!notaAntes)return;
+  const[p,a]=notaAntes;notaAntes=null;
+  if(a.nota===(D[p]?.nota??''))return;
+  registra([[p,a]]);
+  poeHist([[p,a,structuredClone(D[p])]],'Anotações do mês alteradas');
+  avisa('Anotações do mês alteradas.','desfaz');
+};
 $('nota').oninput=()=>{if(!pronto)return;const p=pa();D[p]??=vazio(p);if(notaAntes?.[0]!==p)notaAntes=[p,structuredClone(D[p])];D[p].nota=$('nota').value;grava(p)};
 function criaAno(base){
   for(let m=1;m<=12;m++){const p=pm(m),d=base?structuredClone(base):modelo();if(base){d.salario.extra=0;const nov=D[pm(11,ano-1)]?.salario.rendas;if(nov)d.salario.rendas=d.salario.rendas.filter(x=>nov.some(y=>y.id===x.id)); // renda só de dezembro não se repete no ano novo
@@ -412,6 +453,7 @@ $('k-qr').onclick=async()=>{
 };
 $('k-sai').onclick=()=>{
   if(!pedeSair){pedeSair=true;$('k-sai').textContent=Sync.sujos().length?'Confirmar: sair e perder o que não subiu':'Confirmar: sair e apagar os dados daqui';return}
+  try{sessionStorage.removeItem('financas:hist')}catch(e){}
   Sync.sai();
 };
 
@@ -430,6 +472,7 @@ function escolheMes(){ // sem escolha guardada: o mês de hoje, ou o primeiro an
 }
 function libera(){if(!pronto){pronto=true;escolheMes();$('tudo').inert=false}desenha()}
 async function comeca(){
+  abreHist();
   Sync.abre({limpa:(p,d)=>dado(p)?norm(p,d):d,muda:recebe,estado:t=>{if(t==='ok'&&!pronto){libera();$('conta-d').close()}estado()}});recebe(Object.keys(Sync.docs));
   const k=new URLSearchParams(location.hash.slice(1)).get('chave'),lanca=new URLSearchParams(location.search).has('lancar');
   if(k||lanca)history.replaceState(null,'',location.pathname);
