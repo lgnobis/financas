@@ -291,9 +291,10 @@ $('desfaz').onclick=$('aviso-d').onclick=desfaz;$('tenta').onclick=()=>Sync.agor
 $('ver-ano').onclick=()=>vai(mes?0:Math.max(1,new Date().getFullYear()===ano?new Date().getMonth()+1:1));
 $('ano-menos').onclick=()=>{ano--;vai(mes)};$('ano-mais').onclick=()=>{ano++;vai(mes)};
 $('g-novo').onclick=()=>abre('gasto');$('s-novo').onclick=()=>abre('desc');$('s-renda').onclick=()=>abre('renda');
+$('g-zerar').onclick=$('s-zerar').onclick=$('a-zerar').onclick=()=>abreZerar();
 $('g-zero').onclick=()=>{verG=!verG;desenha()};$('s-zero').onclick=()=>{verS=!verS;desenha()};
-$('dlg-n').onclick=()=>$('dlg').close();$('dia-n').onclick=()=>$('dia').close();
-for(const d of['dlg','dia','hist'])$(d).addEventListener('pointerdown',e=>{const r=$(d).getBoundingClientRect();if(e.target===$(d)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(d).close()});
+$('dlg-n').onclick=()=>$('dlg').close();$('dia-n').onclick=()=>$('dia').close();$('z-n').onclick=()=>$('zerar-d').close();
+for(const d of['dlg','dia','hist','zerar-d'])$(d).addEventListener('pointerdown',e=>{const r=$(d).getBoundingClientRect();if(e.target===$(d)&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$(d).close()});
 $('c-form').onsubmit=e=>{
   e.preventDefault();const v=num($('c-v').value),d=$('c-d').value.trim(),n=Math.min(60,Math.max(1,+$('c-n').value|0));if(!d)return;
   if(!v){$('c-v').setCustomValidity('Digite um valor como 89,90');$('c-v').reportValidity();return}
@@ -320,6 +321,39 @@ function criaAno(base){
   mes=mes||1;desenha();avisa(`${ano} criado.`);anota([{t:base?`${ano} criado a partir de dezembro de ${ano-1}`:`${ano} criado em branco`,m:[cod(ano,1),cod(ano,12)]}]);
 }
 $('copia-ano').onclick=()=>criaAno(D[pm(12,ano-1)]);$('ano-branco').onclick=()=>criaAno();
+let zOp={};
+function abreZerar(){
+  if(!pronto)return;
+  const todos=Object.keys(D).filter(p=>p.startsWith('meses/')).sort();if(!todos.length)return;
+  const des=l=>`${faixa(l.map(p=>p.slice(-7)))} · ${l.length} ${l.length>1?'meses':'mês'}`,op=[];zOp={};
+  if(mes){
+    const cur=pm(mes),fut=todos.filter(p=>p>cur),dia=todos.filter(p=>p>=cur);
+    if(D[cur])op.push(['mes',`Só em ${MES[mes-1]} de ${ano}`,'Apenas o mês aberto agora',[cur]]);
+    if(fut.length)op.push(['fut','Meses futuros',des(fut),fut]);
+    if(dia.length>1&&dia.length<todos.length)op.push(['dia',`De ${MES[mes-1]}/${ano} em diante`,des(dia),dia]);
+  }else{
+    const doAno=todos.filter(p=>p.startsWith('meses/'+ano+'-')),hj=pm(new Date().getMonth()+1,new Date().getFullYear()),fut=todos.filter(p=>p>hj);
+    if(doAno.length&&doAno.length<todos.length)op.push(['ano',`Todo o ano de ${ano}`,des(doAno),doAno]);
+    if(fut.length&&fut.length<todos.length&&fut.length!==doAno.length)op.push(['fut','Meses futuros',des(fut),fut]);
+  }
+  if(todos.length>1||!op.length)op.push(['tudo','Em tudo',`Todos os meses cadastrados (${des(todos)})`,todos]);
+  $('z-esc').innerHTML=op.map(([k,t,s,l],i)=>{zOp[k]=l;return`<label><input type="radio" name="z-onde" value="${k}"${i?'':' checked'}><span><b>${esc(t)}</b><small>${esc(s)}</small></span></label>`}).join('');
+  $('z-g').checked=true;$('z-s').checked=true;$('z-ok').disabled=false;
+  $('zerar-d').showModal();
+}
+$('z-g').onchange=$('z-s').onchange=()=>{$('z-ok').disabled=!$('z-g').checked&&!$('z-s').checked};
+$('z-f').onsubmit=e=>{
+  e.preventDefault();const zg=$('z-g').checked,zs=$('z-s').checked,k=$('z-f').elements['z-onde']?.value,ps=zOp[k];
+  if((!zg&&!zs)||!ps?.length)return;
+  $('zerar-d').close();
+  if(zg)verG=true;if(zs)verS=true;
+  const oq=zg&&zs?'Gastos e salário zerados':zg?'Gastos zerados':'Salário zerado',f=faixa(ps.map(p=>p.slice(-7)));
+  muda(ps,d=>{
+    if(zg)d.gastos.forEach(x=>x.v=0);
+    if(zs){d.salario.bruto=0;d.salario.aux=0;d.salario.extra=0;d.salario.rendas.forEach(x=>x.v=0);d.salario.desc.forEach(x=>x.v=0)}
+  },`${oq} (${f}).`,true);
+  anota([{t:`${oq} (só os valores)`,m:ps.map(p=>p.slice(-7))}]);
+};
 $('csv').onclick=async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',l=[['Mês','Seção','Descrição','Categoria','Tipo','Situação','Dia/Data','Parcela','Valor','Observação']];
   for(let m=1;m<=12;m++){const d=D[pm(m)];if(!d)continue;const a=(...x)=>l.push([`${M3[m-1]}/${ano}`,...x]),s=d.salario;

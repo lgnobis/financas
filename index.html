@@ -28,7 +28,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--var);outline-offset:2px;border-radius:6px}
 [hidden]{display:none!important}
 .band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
-.b{min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;background:var(--acao);color:var(--sobre)}
+.b{min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;background:var(--acao);color:var(--sobre)}.b:disabled{opacity:.45;cursor:default}
 .b.leve{background:var(--campo);color:var(--ink)}.b.mal{background:none;color:var(--mal);padding-inline:8px}
 .cx{min-height:44px;width:100%;border:1px solid var(--lin);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}
 .lk{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-align:left}
@@ -127,13 +127,13 @@ h1{font-size:clamp(34px,4.6vw,54px)}h1 span{display:block}h1.falta{color:#ff9d8c
         <div class="parte" id="g-parte" role="img"></div>
         <div class="leg"><span><i style="background:var(--fix)"></i>Fixos</span><span><i style="background:var(--var)"></i>Variáveis</span></div>
         <div id="g-lista"></div>
-        <div class="acoes"><button class="b" id="g-novo">Adicionar gasto</button><button class="lk" id="g-zero"></button></div>
+        <div class="acoes"><button class="b" id="g-novo">Adicionar gasto</button><button class="lk" id="g-zero"></button><button class="lk" id="g-zerar">Zerar valores</button></div>
         <p id="g-paus" style="margin-top:12px"></p>
       </div>
       <div class="v-ano">
         <div class="cab"><h2>Mês a mês</h2></div>
         <div class="scroll"><table><thead><tr><th class="name">Mês</th><th>Bruto</th><th>Descontos</th><th>Renda líquida</th><th>Gastos</th><th>No cartão</th><th>Sobra</th></tr></thead><tbody id="a-corpo"></tbody><tfoot id="a-pe"></tfoot></table></div>
-        <div class="acoes"><button class="b leve" id="csv">Baixar tudo em CSV</button></div>
+        <div class="acoes"><button class="b leve" id="csv">Baixar tudo em CSV</button><button class="lk" id="a-zerar">Zerar valores</button></div>
       </div>
     </div>
     <div id="lado">
@@ -145,7 +145,7 @@ h1{font-size:clamp(34px,4.6vw,54px)}h1 span{display:block}h1.falta{color:#ff9d8c
       <div class="v-mes" id="salario">
         <div class="cab"><h2>Renda</h2><b id="s-total"></b></div>
         <ul class="lin s" id="s-lista"></ul>
-        <div class="acoes"><button class="b" id="s-renda">Adicionar renda</button><button class="b leve" id="s-novo">Adicionar desconto</button><button class="lk" id="s-zero"></button></div>
+        <div class="acoes"><button class="b" id="s-renda">Adicionar renda</button><button class="b leve" id="s-novo">Adicionar desconto</button><button class="lk" id="s-zero"></button><button class="lk" id="s-zerar">Zerar valores</button></div>
       </div>
     </div>
   </div>
@@ -239,6 +239,19 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
   </div>
   <div class="pe d"><button class="b leve" id="k-fecha">Fechar</button></div>
 </dialog>
+<style>
+#zerar-d fieldset{margin-top:16px}#zerar-d legend{font-size:14px;font-weight:600;color:var(--mut);margin-bottom:8px}
+.op-l{display:grid;gap:8px}.op-l label{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--lin);border-radius:10px;cursor:pointer;line-height:1.35}.op-l label:has(:checked){border-color:var(--fix);background:var(--campo)}.op-l input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--fix)}.op-l span{display:block}.op-l small{display:block;margin-top:2px}
+</style>
+<dialog id="zerar-d" aria-labelledby="z-t"><form id="z-f" autocomplete="off"><h2 id="z-t">Zerar valores</h2>
+  <p style="color:var(--mut);font-size:15px">Os nomes dos gastos, rendas e descontos continuam salvos — só os valores viram R$ 0,00. Compras no cartão não são alteradas e você pode desfazer depois.</p>
+  <fieldset><legend>O que zerar</legend><div class="op-l">
+    <label><input type="checkbox" id="z-g" checked><span><b>Gastos</b><small>Mantém nomes, categorias, vencimentos e observações</small></span></label>
+    <label><input type="checkbox" id="z-s" checked><span><b>Salário e renda</b><small>Zera bruto, auxílios, extras, outras rendas e descontos mantendo os nomes</small></span></label>
+  </div></fieldset>
+  <fieldset><legend>Onde zerar</legend><div class="op-l" id="z-esc"></div></fieldset>
+  <div class="pe d"><button type="button" class="b leve" id="z-n">Cancelar</button><button class="b" id="z-ok">Zerar valores</button></div>
+</form></dialog>
 <div id="aviso" role="status" hidden><span id="aviso-t"></span><button class="lk" id="aviso-d">Desfazer</button></div>
 <div id="dica" hidden></div>
 <datalist id="cats-l"></datalist><datalist id="subs"></datalist>
