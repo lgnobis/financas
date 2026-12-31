@@ -58,7 +58,7 @@ function muda(ps,fn,msg,quieto){
   if(!rot){for(const[p,a]of antes){const l=difere(p,a,D[p]);if(l.length){rot=l[0];break}}}
   poeHist(antes.map(([p,a])=>[p,a,structuredClone(D[p])]),rot||'Alteração');
   if(!quieto)registra(antes);
-  desenha();avisa(msg||(rot?rot+'.':'Alteração salva.'),'desfaz');
+  desenha();if(msg)avisa(msg);
 }
 function desfaz(){
   if(!pronto)return;
@@ -67,7 +67,7 @@ function desfaz(){
   for(const[p,era,ficou]of it.a){D[p]=norm(p,Sync.junta(ficou,era,D[p]??vazio(p)));grava(p)} // volta só o que esta alteração mudou
   fut.push(it);if(fut.length>60)fut.shift();salvaHist();
   registra(antes,'Desfeito. ');
-  desenha();avisa(`Desfeito: ${it.r}.`,'refaz');
+  desenha();avisa(`Desfeito: ${it.r}.`);
 }
 function refaz(){
   if(!pronto)return;
@@ -76,15 +76,12 @@ function refaz(){
   for(const[p,era,ficou]of it.a){D[p]=norm(p,Sync.junta(era,ficou,D[p]??vazio(p)));grava(p)}
   hist.push(it);if(hist.length>60)hist.shift();salvaHist();
   registra(antes,'Refeito. ');
-  desenha();avisa(`Refeito: ${it.r}.`,'desfaz');
+  desenha();avisa(`Refeito: ${it.r}.`);
 }
-let tAviso,avisoAcao='desfaz';
-function avisa(t,acao){
+let tAviso;
+function avisa(t){
   $('aviso-t').textContent=t;
-  const modo=acao===true?'desfaz':acao||'';
-  avisoAcao=modo;$('aviso-d').hidden=!modo;
-  if(modo)$('aviso-d').textContent=modo==='refaz'?'Refazer':'Desfazer';
-  $('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,6000);
+  $('aviso').hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').hidden=true,5000);
 }
 const alvo=fr=>{const l=[];for(let m=mes;m<=(fr?12:mes);m++)if(D[pm(m)])l.push(pm(m));return l},frente=()=>$('esc-fr').checked&&mes<12;
 const ate=fr=>fr?`de ${MES[mes-1]} a dezembro`:`em ${MES[mes-1]}`;
@@ -320,7 +317,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 $('desfaz').onclick=$('f-desfaz').onclick=desfaz;$('refaz').onclick=$('f-refaz').onclick=refaz;
-$('aviso-d').onclick=()=>avisoAcao==='refaz'?refaz():desfaz();$('tenta').onclick=()=>Sync.agora();
+$('tenta').onclick=()=>Sync.agora();
 if('IntersectionObserver'in window)new IntersectionObserver(e=>{barraVis=e[0].isIntersecting;estado()}).observe(document.querySelector('.barra'));
 $('ver-ano').onclick=()=>vai(mes?0:Math.max(1,new Date().getFullYear()===ano?new Date().getMonth()+1:1));
 $('ano-menos').onclick=()=>{ano--;vai(mes)};$('ano-mais').onclick=()=>{ano++;vai(mes)};
@@ -353,7 +350,6 @@ $('nota').onchange=()=>{
   if(a.nota===(D[p]?.nota??''))return;
   registra([[p,a]]);
   poeHist([[p,a,structuredClone(D[p])]],'Anotações do mês alteradas');
-  avisa('Anotações do mês alteradas.','desfaz');
 };
 $('nota').oninput=()=>{if(!pronto)return;const p=pa();D[p]??=vazio(p);if(notaAntes?.[0]!==p)notaAntes=[p,structuredClone(D[p])];D[p].nota=$('nota').value;grava(p)};
 function criaAno(base){
