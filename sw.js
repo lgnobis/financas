@@ -1,6 +1,6 @@
 // Abre sem internet: tenta a rede primeiro e, se ela falhar ou demorar, usa a cópia guardada no aparelho.
 // Os dados (api.github.com) não passam por aqui; quem cuida deles é o sync.js.
-const V='financas-1',ARQ=['./','app.js','sync.js','qr.js','manifest.webmanifest','fontes/inter.woff2','fontes/inter-tight.woff2','icones/192.png','icones/512.png'];
+const V='financas-2',ARQ=['./','app.js','sync.js','qr.js','manifest.webmanifest','fontes/inter.woff2','fontes/inter-tight.woff2','icones/192.png','icones/512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('financas-')&&k!==V).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{
